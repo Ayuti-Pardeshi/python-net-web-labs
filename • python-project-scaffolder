@@ -1,0 +1,30 @@
+import argparse
+import os
+from pathlib import Path
+
+
+def create_workspace(project_name: str) -> None:
+    base_path = Path.cwd() / project_name
+
+    # Prevent FileExistsError if the folder already exists
+    base_path.mkdir(parents=True, exist_ok=True)
+    os.chdir(base_path)
+
+    # Automatically populate standard project structure
+    Path("src").mkdir(exist_ok=True)
+    Path("tests").mkdir(exist_ok=True)
+    Path("README.md").write_text(f"# {project_name}\n\nAuto-generated workspace.\n")
+    Path("main.py").write_text('if __name__ == "__main__":\n    print("Workspace ready!")\n')
+
+    print(f"Workspace ready at: {os.getcwd()}")
+    print("Contents:", os.listdir())
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Automate Python project folder setup.")
+    parser.add_argument("name", nargs="?", default="PythonLab", help="Name of the project directory")
+    
+    # parse_known_args() ignores Jupyter's hidden --f=... kernel argument
+    args, _ = parser.parse_known_args()
+
+    create_workspace(args.name)
